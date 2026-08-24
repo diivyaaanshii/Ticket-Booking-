@@ -1,0 +1,236 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  role      String   @default("customer") // customer, admin, organiser, gate_staff
+  phone     String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+
+  bookings        Booking[]
+  waitlistEntries WaitlistEntry[]
+  notifications   AppNotification[]
+  seatsHeld       Seat[]          @relation("SeatHeldBy")
+  seatsBooked     Seat[]          @relation("SeatBookedBy")
+
+  @@map("users")
+}
+
+model Venue {
+  id              String   @id @default(uuid())
+  name            String
+  address         String
+  city            String
+  state           String
+  postalCode      String?
+  totalSeats      Int
+  screenType      String?  @default("IMAX Laser 4K")
+  soundSystem     String?  @default("Dolby Atmos 128-ch")
+  amenities       String[] @default([])
+  latitude        Float?
+  longitude       Float?
+  rows            Int      @default(8)
+  seatsPerRow     Int      @default(12)
+  layoutConfigJson Json?
+  createdAt       DateTime @default(now())
+
+  events          EventListing[]
+
+  @@map("venues")
+}
+
+model EventListing {
+  id               String   @id @default(uuid())
+  title            String
+  description      String
+  type             String   // movie, concert, theatre, comedy, sports
+  bannerUrl        String
+  date             String   // YYYY-MM-DD
+  time             String   // HH:MM AM/PM
+  durationMinutes  Int      @default(150)
+  venueId          String
+  venueName        String
+  venueAddress     String
+  venueCity        String
+  state            String   // Maharashtra, Karnataka, Delhi NCR, etc.
+  isStreamedOnline Boolean  @default(false)
+  streamUrl        String?
+  status           String   @default("available") // available, filling_fast, sold_out, waitlist_open
+  basePrice        Float
+  categoriesJson   Json     // array of SeatCategory
+  totalSeats       Int
+  availableSeats   Int
+  bookedSeats      Int      @default(0)
+  heldSeats        Int      @default(0)
+  waitlistCount    Int      @default(0)
+  featured         Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  venue            Venue    @relation(fields: [venueId], references: [id])
+  seats            Seat[]
+  bookings         Booking[]
+  waitlistEntries  WaitlistEntry[]
+
+  @@map("events")
+}
+
+model Seat {
+  id                  String   @id @default(uuid())
+  eventId             String
+  row                 String   // e.g. 'A', 'B', 'H'
+  col                 Int      // 1..N
+  label               String   // 'A-01', 'H-12'
+  categoryCode        String   // VIP, CLUB, BALCONY, STANDARD, PREMIUM
+  price               Float
+  status              String   @default("available") // available, held, booked, blocked
+  isWheelchair        Boolean  @default(false)
+  isAisle             Boolean  @default(false)
+  heldByUserId        String?
+  holdExpiresAt       BigInt?  // timestamp in ms
+  holdDurationSeconds Int?     @default(480)
+  bookedByUserId      String?
+  bookingId           String?
+  version             Int      @default(1) // Optimistic concurrency control lock version
+
+  event               EventListing @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  heldByUser          User?        @relation("SeatHeldBy", fields: [heldByUserId], references: [id])
+  bookedByUser        User?        @relation("SeatBookedBy", fields: [bookedByUserId], references: [id])
+  booking             Booking?     @relation(fields: [bookingId], references: [id])
+
+  @@unique([eventId, label])
+  @@index([eventId, status])
+  @@index([holdExpiresAt])
+  @@map("seats")
+}
+
+model Booking {
+  id                String   @id @default(uuid())
+  bookingRef        String   @unique
+  eventId           String
+  eventTitle        String
+  eventType         String
+  venueName         String
+  venueAddress      String
+  eventDate         String
+  eventTime         String
+  userId            String
+  customerName      String
+  customerEmail     String
+  customerPhone     String?
+  seatsJson         Json     // Array of booked seat details
+  seatCount         Int
+  subtotal          Float
+  taxesAndFees      Float
+  totalAmount       Float
+  status            String   @default("confirmed") // confirmed, checked_in, cancelled
+  paymentMethod     String   @default("UPI / Credit Card")
+  paymentRef        String
+  qrCodeDataUrl     String
+  verificationToken String
+  digitalSignature  String
+  createdAt         DateTime @default(now())
+  checkedInAt       DateTime?
+  gateScannedBy     String?
+  cancellationReason String?
+  cancelledAt       DateTime?
+  refundAmount      Float?
+
+  user              User         @relation(fields: [userId], references: [id])
+  event             EventListing @relation(fields: [eventId], references: [id])
+  seats             Seat[]
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("bookings")
+}
+
+model WaitlistEntry {
+  id               String   @id @default(uuid())
+  eventId          String
+  eventTitle       String
+  userId           String
+  userName         String
+  userEmail        String
+  userPhone        String?
+  categoryCode     String
+  seatsRequested   Int      @default(1)
+  status           String   @default("waiting") // waiting, offered, claimed, expired, cancelled
+  priorityPosition Int      @default(1)
+  joinedAt         DateTime @default(now())
+  offeredAt        DateTime?
+  offerExpiresAt   BigInt?  // timestamp in ms
+  claimedAt        DateTime?
+  bookingId        String?
+
+  user             User         @relation(fields: [userId], references: [id])
+  event            EventListing @relation(fields: [eventId], references: [id])
+
+  @@index([eventId, categoryCode, status])
+  @@map("waitlist_entries")
+}
+
+model EmailNotification {
+  id             String   @id @default(uuid())
+  recipientEmail String
+  recipientName  String
+  subject        String
+  type           String   // booking_confirmation, seat_held, hold_expired, waitlist_joined, waitlist_offer, booking_cancelled
+  contentHtml    String
+  qrCodeDataUrl  String?
+  eventId        String?
+  bookingRef     String?
+  sentAt         DateTime @default(now())
+  read           Boolean  @default(false)
+
+  @@index([recipientEmail])
+  @@map("email_notifications")
+}
+
+model AppNotification {
+  id        String   @id @default(uuid())
+  userId    String?
+  title     String
+  message   String
+  type      String   // booking_confirmed, ticket_sent, waitlist_offer, system_alert
+  dataJson  Json?
+  createdAt DateTime @default(now())
+  read      Boolean  @default(false)
+
+  user      User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("app_notifications")
+}
+
+model EmailTemplate {
+  id            String   @id @default(uuid())
+  name          String
+  type          String   @unique
+  subject       String
+  bodyHtml      String
+  variablesJson Json
+  isDefault     Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+
+  @@map("email_templates")
+}
+
+model SystemConfig {
+  id                         String   @id @default("default")
+  holdTtlSeconds             Int      @default(480)
+  waitlistClaimWindowSeconds Int      @default(600)
+  refundPolicyPercentage     Int      @default(80)
+  concurrencySimBatchSize    Int      @default(50)
+  updatedAt                  DateTime @updatedAt
+
+  @@map("system_configs")
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Ticket Booking System",
+  "description": "High-concurrency ticket booking platform for movies and concerts featuring real-time curved SVG seat maps, 3-day date and venue filtering, TTL auto-release seat holds, race condition protection, category waitlists, email ticket delivery, and in-app system notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
