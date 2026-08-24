@@ -19,6 +19,8 @@ let pgPool: any = null;
 const connectionString = process.env.DATABASE_URL;
 
 export async function initPrisma() {
+  if (process.env.VERCEL) return;
+
   if (connectionString) {
     try {
       if (!pgPool) {

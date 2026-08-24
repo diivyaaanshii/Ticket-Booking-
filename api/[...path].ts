@@ -1,4 +1,4 @@
-import { createApp } from '../server.js';
+import { createApp } from '../server';
 
 let appPromise: ReturnType<typeof createApp> | undefined;
 
