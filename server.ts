@@ -38,7 +38,7 @@ import {
 
 const PORT = Number(process.env.PORT) || 3000;
 
-async function startServer() {
+export async function createApp() {
   const app = express();
   app.use(express.json());
 
@@ -1669,9 +1669,16 @@ async function startServer() {
     });
   }
 
+  return app;
+}
+
+async function startServer() {
+  const app = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Ticket Booking System running with PostgreSQL + Prisma on http://localhost:${PORT}`);
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+}
