@@ -6,6 +6,16 @@ StagePass provides interactive seat selection, concurrency-safe seat locking, dy
 
 ---
 
+## 🚀 Live Demo
+
+### 🌐 [**Open StagePass — Live Demo**](https://ticket-booking-7klz5bpql-divyanshi-diwan-s-projects.vercel.app)
+
+**Deployed with Vercel**
+
+> 💡 Open the live deployment above to explore the ticket booking platform and its interactive features.
+
+---
+
 ## 🌟 Key Features
 
 ### 🏟️ Interactive Seating Maps
@@ -86,11 +96,12 @@ Includes an interactive concurrency testing interface that can simulate multiple
 | Backend | Node.js, Express, TypeScript |
 | Database | PostgreSQL |
 | ORM | Prisma ORM v6.19 |
-| Authentication | NextAuth / role-based authentication |
+| Authentication | Role-based authentication |
 | QR Tickets | `qrcode` + cryptographic signatures |
 | Concurrency | Mutex locking + optimistic concurrency control |
 | Email | SMTP |
 | Package Manager | npm |
+| Deployment | Vercel |
 
 ---
 
