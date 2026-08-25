@@ -6,13 +6,14 @@ StagePass provides interactive seat selection, concurrency-safe seat locking, dy
 
 ---
 
-## 🚀 Live Demo
+## Live Demo
 
 ### 🌐 [**Open StagePass — Live Demo**](https://ticket-booking-bpip.onrender.com/)
 
-**Deployed with Vercel**
+> 💡 Explore the live StagePass ticket booking platform, including event discovery, interactive seat selection, booking workflows, and other platform features.
 
-> 💡 Open the live deployment above to explore the ticket booking platform and its interactive features.
+**Deployed with Render • PostgreSQL hosted on Neon • Prisma ORM**
+
 
 ---
 
