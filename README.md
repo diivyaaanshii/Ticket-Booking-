@@ -8,7 +8,7 @@ StagePass provides interactive seat selection, concurrency-safe seat locking, dy
 
 ## 🚀 Live Demo
 
-### 🌐 [**Open StagePass — Live Demo**](https://ticket-booking-7klz5bpql-divyanshi-diwan-s-projects.vercel.app)
+### 🌐 [**Open StagePass — Live Demo**](https://ticket-booking-bpip.onrender.com/)
 
 **Deployed with Vercel**
 
