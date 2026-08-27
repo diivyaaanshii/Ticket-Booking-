@@ -74,9 +74,9 @@ WAITLIST_OFFER_WINDOW_SECONDS=300
             version: '1.0.0',
             type: 'module',
             scripts: {
-              dev: 'tsx server.ts',
+              dev: 'tsx backend/server.ts',
               build:
-                'vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs',
+                'vite build --config frontend/vite.config.ts && esbuild backend/server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs',
               start: 'node dist/server.cjs'
             },
             dependencies: {

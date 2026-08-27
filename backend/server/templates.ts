@@ -1,4 +1,4 @@
-import { EmailTemplate, EmailTemplateVariable } from '../src/types.js';
+import { EmailTemplate, EmailTemplateVariable } from '../../frontend/src/types.js';
 
 export const DEFAULT_EMAIL_TEMPLATES: Record<string, EmailTemplate> = {
   booking_confirmation: {

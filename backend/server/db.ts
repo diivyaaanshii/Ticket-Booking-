@@ -11,7 +11,7 @@ import {
   User,
   Venue,
   WaitlistEntry
-} from '../src/types.js';
+} from '../../frontend/src/types.js';
 import { prisma } from './prisma.js';
 import { generateTicketQRCode, generateVerificationSignature } from './qr.js';
 import { renderEmail } from './templates.js';

@@ -11,7 +11,7 @@ import {
   User,
   Venue,
   WaitlistEntry
-} from './src/types.js';
+} from '../frontend/src/types.js';
 import {
   generateInitialSeatsForEvent,
   getNext3DaysRange,
@@ -1657,6 +1657,7 @@ export async function createApp() {
   // ==========================================
   if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
     const vite = await createViteServer({
+      configFile: path.resolve(process.cwd(), 'frontend/vite.config.ts'),
       server: { middlewareMode: true },
       appType: 'spa'
     });
